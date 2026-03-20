@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>고객 자산 조회 시스템</title>
+    <style>
+        /* 깔끔한 증권사 스타일 디자인 */
+        body { font-family: 'Malgun Gothic', sans-serif; padding: 20px; background-color: #f5f7f9; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h2 { color: #2c3e50; border-left: 5px solid #0056b3; padding-left: 10px; }
+        .search-area { background: #edf2f7; padding: 20px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        input { padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; width: 140px; text-align: right; }
+        button { padding: 8px 20px; background: #0056b3; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #004494; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #e2e8f0; padding: 12px; text-align: center; }
+        th { background-color: #f8fafc; color: #4a5568; }
+        .price { text-align: right; font-weight: bold; color: #e53e3e; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>💰 고객 자산 구간별 추출</h2>
+    
+    <div class="search-area">
+        <label>현재 자산 범위:</label>
+        <input type="number" id="minAsset" value="1000000" step="1000000"> 
+        <span>~</span>
+        <input type="number" id="maxAsset" value="50000000" step="1000000">
+        <button onclick="filterData()">조회하기</button>
+    </div>
+
+    <table id="resultTable">
+        <thead>
+            <tr>
+                <th>고객번호</th>
+                <th>고객명</th>
+                <th>현재자산 (원)</th>
+                <th>고객등급</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            <!-- 결과가 여기에 나타납니다 -->
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // 샘플 데이터 (서버에서 가져오는 데이터 대용)
+    const customers = [
+        { id: "2024-001", name: "김철수", asset: 500000, grade: "일반" },
+        { id: "2024-002", name: "이영희", asset: 15000000, grade: "VIP" },
+        { id: "2024-003", name: "박지성", asset: 45000000, grade: "VVIP" },
+        { id: "2024-004", name: "최바다", asset: 120000000, grade: "S-VIP" },
+        { id: "2024-005", name: "정현우", asset: 3500000, grade: "일반" }
+    ];
+
+    function filterData() {
+        const min = parseInt(document.getElementById('minAsset').value) || 0;
+        const max = parseInt(document.getElementById('maxAsset').value) || Infinity;
+        const tbody = document.getElementById('tableBody');
+        
+        tbody.innerHTML = ""; // 기존 내용 삭제
+
+        const filtered = customers.filter(c => c.asset >= min && c.asset <= max);
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = "<tr><td colspan='4'>조건에 맞는 고객이 없습니다.</td></tr>";
+            return;
+        }
+
+        filtered.forEach(c => {
+            const row = `<tr>
+                <td>${c.id}</td>
+                <td>${c.name}</td>
+                <td class="price">${c.asset.toLocaleString()}</td>
+                <td>${c.grade}</td>
+            </tr>`;
+            tbody.innerHTML += row;
+        });
+    }
+
+    // 처음 실행 시 필터링 적용
+    filterData();
+</script>
+
+</body>
+</html>
